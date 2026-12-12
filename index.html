@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SageFolio — Legend-Driven Stock Picker & Horizon Advisor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .score-bar-fill { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card-hover { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12); }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-slate-900 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+              SF
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+                SageFolio <span class="text-emerald-600">AI Screener</span>
+              </h1>
+              <p class="text-xs text-slate-500">Legend Philosophies • Horizon & Holding Years Engine</p>
+            </div>
+          </div>
+          <span class="md:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span id="mobile-portfolio-count">0</span> Picks
+          </span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="main-nav">
+          <button onclick="switchTab('screener')" data-tab="screener" class="nav-btn tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+            📊 Stock Screener
+          </button>
+          <button onclick="switchTab('analyzer')" data-tab="analyzer" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            🔬 Custom Analyzer
+          </button>
+          <button onclick="switchTab('portfolio')" data-tab="portfolio" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">
+            💼 My Picks
+            <span id="nav-portfolio-badge" class="bg-emerald-600 text-white text-[11px] px-1.5 py-0.5 rounded-full leading-none">0</span>
+          </button>
+          <button onclick="switchTab('legends')" data-tab="legends" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            🏛️ Legends Playbook
+          </button>
+          <button onclick="switchTab('advisory')" data-tab="advisory" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            🧭 Advisory & Risk
+          </button>
+          <button onclick="switchTab('manual')" data-tab="manual" class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            📘 User Manual
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: STOCK SCREENER                                     -->
+    <!-- ========================================================= -->
+    <section id="tab-screener" class="tab-panel space-y-6">
+      <!-- Top Banner & Quick Stats -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-6 text-white shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-semibold mb-3">
+              <span>⚡ Multi-Philosophy Screening Engine</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Pick Stocks Like Investing Legends
+            </h2>
+            <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+              Every asset is scored against 6 proven philosophies—automatically categorized as a
+              <span class="text-amber-300 font-semibold">Short-Term Pick</span>,
+              <span class="text-sky-300 font-semibold">Medium-Term Pick</span>, or
+              <span class="text-emerald-300 font-semibold">Long-Term Pick</span> with an optimal holding duration in years.
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 shrink-0">
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 text-center border border-white/10">
+              <div class="text-2xl font-extrabold text-emerald-300" id="stat-long-count">0</div>
+              <div class="text-[11px] text-slate-300 uppercase tracking-wider mt-0.5">Long-Term</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 text-center border border-white/10">
+              <div class="text-2xl font-extrabold text-sky-300" id="stat-med-count">0</div>
+              <div class="text-[11px] text-slate-300 uppercase tracking-wider mt-0.5">Medium-Term</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 text-center border border-white/10">
+              <div class="text-2xl font-extrabold text-amber-300" id="stat-short-count">0</div>
+              <div class="text-[11px] text-slate-300 uppercase tracking-wider mt-0.5">Short-Term</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Search -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Search Ticker / Name</label>
+            <input type="text" id="filter-search" oninput="renderScreener()" placeholder="e.g. AAPL, TCS, VOO, NVDA..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+
+          <!-- Investor Legend Filter -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Investor Philosophy</label>
+            <select id="filter-legend" onchange="renderScreener()"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="all">All Legends (Best Match)</option>
+              <option value="buffett">Warren Buffett (Quality & Moat)</option>
+              <option value="lynch">Peter Lynch (GARP Growth)</option>
+              <option value="bogle">Jack Bogle (Low-Cost Index)</option>
+              <option value="graham">Benjamin Graham (Deep Value)</option>
+              <option value="fisher">Philip Fisher (Innovation R&D)</option>
+              <option value="oneil">William O'Neil (CAN SLIM Momentum)</option>
+            </select>
+          </div>
+
+          <!-- Horizon Filter -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Holding Horizon Category</label>
+            <select id="filter-horizon" onchange="renderScreener()"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="all">All Horizons</option>
+              <option value="Long-Term">Long-Term Picks (5–25+ Years)</option>
+              <option value="Medium-Term">Medium-Term Picks (2–5 Years)</option>
+              <option value="Short-Term">Short-Term Picks (0.5–1.5 Years)</option>
+            </select>
+          </div>
+
+          <!-- Market & Sort -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Market</label>
+              <select id="filter-market" onchange="renderScreener()"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="all">All</option>
+                <option value="US">🇺🇸 US</option>
+                <option value="IN">🇮🇳 India</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Sort By</label>
+              <select id="filter-sort" onchange="renderScreener()"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="score">Best Match %</option>
+                <option value="yearsDesc">Hold Years (High→Low)</option>
+                <option value="yearsAsc">Hold Years (Low→High)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <span>Showing <strong id="screener-count" class="text-slate-800">0</strong> curated reference assets. Want to test another stock?</span>
+          <button onclick="switchTab('analyzer')" class="text-emerald-700 font-semibold hover:underline">
+            + Score Any Custom Ticker Live →
+          </button>
+        </div>
+      </div>
+
+      <!-- Screener Grid -->
+      <div id="screener-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: CUSTOM STOCK ANALYZER                              -->
+    <!-- ========================================================= -->
+    <section id="tab-analyzer" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Custom Stock & ETF Philosophy Analyzer</h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Enter fundamentals from your broker or screener (e.g., Screener.in / Yahoo Finance) to see which legend approves it and how many years to hold.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="text-xs text-slate-400 self-center mr-1">Load Preset:</span>
+            <button onclick="loadPreset('buffett')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Quality Moat</button>
+            <button onclick="loadPreset('oneil')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800">Momentum Breakout</button>
+            <button onclick="loadPreset('graham')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800">Deep Value</button>
+            <button onclick="loadPreset('bogle')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800">Index ETF</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+          <!-- Input Form -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ticker Symbol</label>
+                <input id="in-ticker" type="text" value="CUSTOM" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Asset Type</label>
+                <select id="in-type" onchange="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                  <option value="Stock">Individual Stock</option>
+                  <option value="ETF">Broad Index ETF</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">P/E Ratio</label>
+                <input id="in-pe" type="number" step="0.1" value="18.5" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Price / Book (P/B)</label>
+                <input id="in-pb" type="number" step="0.1" value="3.2" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">PEG Ratio</label>
+                <input id="in-peg" type="number" step="0.05" value="0.95" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ROE (%)</label>
+                <input id="in-roe" type="number" step="0.5" value="22" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">EPS Growth (%/yr)</label>
+                <input id="in-growth" type="number" step="0.5" value="19" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Debt / Equity</label>
+                <input id="in-de" type="number" step="0.05" value="0.35" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Net Margin (%)</label>
+                <input id="in-margin" type="number" step="0.5" value="18" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dividend Yield (%)</label>
+                <input id="in-div" type="number" step="0.1" value="1.2" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Current Ratio</label>
+                <input id="in-cr" type="number" step="0.1" value="2.1" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Expense Ratio (% ETF)</label>
+                <input id="in-er" type="number" step="0.01" value="0.00" oninput="runCustomAnalysis()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <!-- Qualitative Sliders -->
+            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Economic Moat & Brand Power (1–10)</span>
+                  <span id="lbl-moat" class="text-emerald-700">8 / 10</span>
+                </div>
+                <input id="in-moat" type="range" min="1" max="10" value="8" oninput="runCustomAnalysis()" class="w-full accent-emerald-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>R&D / Innovation Reinvestment (1–10)</span>
+                  <span id="lbl-rnd" class="text-emerald-700">7 / 10</span>
+                </div>
+                <input id="in-rnd" type="range" min="1" max="10" value="7" oninput="runCustomAnalysis()" class="w-full accent-emerald-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Price Momentum & 52W High Proximity (1–100)</span>
+                  <span id="lbl-mom" class="text-amber-700">72 / 100</span>
+                </div>
+                <input id="in-mom" type="range" min="1" max="100" value="72" oninput="runCustomAnalysis()" class="w-full accent-amber-500" />
+              </div>
+            </div>
+
+            <button onclick="addCustomToPortfolio()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shadow-sm">
+              + Save Custom Analysis to My Picks
+            </button>
+          </div>
+
+          <!-- Live Analysis Output -->
+          <div class="lg:col-span-7 space-y-5" id="custom-analysis-output">
+            <!-- Dynamically Populated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: MY PORTFOLIO & HORIZON PLANNER                     -->
+    <!-- ========================================================= -->
+    <section id="tab-portfolio" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">My Sage Portfolio & Holding Horizon Planner</h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Track your selected stocks, verify your Long-Term vs Short-Term balance, and check average recommended holding years.
+            </p>
+          </div>
+          <button onclick="clearPortfolio()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 self-start sm:self-auto">
+            Clear Watchlist
+          </button>
+        </div>
+
+        <!-- Portfolio Analytics Strip -->
+        <div id="portfolio-analytics" class="grid grid-cols-1 md:grid-cols-4 gap-4 my-6"></div>
+
+        <!-- Diversification Warning / Advice -->
+        <div id="portfolio-advice-banner" class="mb-6"></div>
+
+        <!-- Portfolio Items List -->
+        <div id="portfolio-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: LEGENDS PLAYBOOK                                   -->
+    <!-- ========================================================= -->
+    <section id="tab-legends" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-xl font-extrabold text-slate-900">Hall of Investing Legends — Rules & Holding Horizons</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Understand the exact mental models, quantitative filters, red flags, and holding philosophies powering SageFolio's scoring engine.
+        </p>
+        <div id="legends-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: ADVISORY & RISK PROFILER                           -->
+    <!-- ========================================================= -->
+    <section id="tab-advisory" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Risk Profiler Quiz -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">INTERACTIVE DIAGNOSTIC</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-2">Investor Risk & Philosophy Matchmaker</h2>
+            <p class="text-sm text-slate-500 mt-1">Answer 4 quick questions to get your optimal blend of Long-Term vs Short-Term picks and Legend allocation.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">1. When do you need most of this money?</label>
+              <select id="quiz-horizon" onchange="calculateAdvisory()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="1">Within 1–2 years (Short-term tactical goals)</option>
+                <option value="2">In 3–5 years (Medium-term wealth building)</option>
+                <option value="3" selected>7–15+ years (Long-term compounding / retirement)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">2. If your stock drops 25% in a market crash, what do you do?</label>
+              <select id="quiz-drawdown" onchange="calculateAdvisory()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="1">Panic and sell to stop further losses</option>
+                <option value="2" selected>Hold calmly and review company earnings</option>
+                <option value="3">Buy more aggressively because fundamentals are intact</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">3. How many hours per week can you research companies?</label>
+              <select id="quiz-time" onchange="calculateAdvisory()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="1">Less than 1 hour (Prefer hands-off investing)</option>
+                <option value="2" selected>2–5 hours (Enjoy reading annual reports & news)</option>
+                <option value="3">10+ hours (Track charts, quarterly earnings & catalysts)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">4. What excites you most as an investor?</label>
+              <select id="quiz-style" onchange="calculateAdvisory()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="bogle">Guaranteed market-average returns with zero stress</option>
+                <option value="buffett" selected>Owning dominant businesses for a decade</option>
+                <option value="lynch">Finding undervalued high-growth future giants</option>
+                <option value="oneil">Catching fast-moving momentum breakouts</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="advisory-result" class="bg-slate-900 text-white rounded-2xl p-5 space-y-3"></div>
+        </div>
+
+        <!-- Golden Rules & Behavioral Advisory -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-900">🛡️ Risk & Position Sizing Playbook</h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li class="flex gap-2.5">
+                <span class="text-emerald-600 font-bold">01.</span>
+                <div><strong class="text-slate-900">Core-Satellite Rule:</strong> Keep 60–80% in Long-Term Compounders / Index ETFs (Bogle & Buffett) and cap Short-Term Momentum trades (O'Neil) at 10–15% of total capital.</div>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="text-emerald-600 font-bold">02.</span>
+                <div><strong class="text-slate-900">Single-Stock Cap:</strong> Never let one individual pick exceed 8–10% of your portfolio at cost, no matter how high the conviction.</div>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="text-emerald-600 font-bold">03.</span>
+                <div><strong class="text-slate-900">Stop-Loss vs Thesis Check:</strong> For Short-Term Momentum picks, use a strict 7–8% stop-loss (O'Neil's rule). For Long-Term Value picks, sell only if the <em>economic moat breaks</em>—never purely because of price dips.</div>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="text-emerald-600 font-bold">04.</span>
+                <div><strong class="text-slate-900">Avoid Value Traps:</strong> A low P/E alone (Graham) without positive cash flow or low debt can signal a dying business. Always verify Debt/Equity and Margin trends.</div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-xs text-amber-900 space-y-2">
+            <div class="font-extrabold text-sm flex items-center gap-1.5">⚠️ Educational & Advisory Disclaimer</div>
+            <p class="leading-relaxed">
+              SageFolio is an educational decision-support and quantitative screening framework. Sample company figures are illustrative reference data—always verify live financial statements, valuations, and tax implications before placing trades.
+            </p>
+            <p class="leading-relaxed">
+              This tool does not constitute personalized SEBI, SEC, or registered investment advice. Past performance of any investor philosophy does not guarantee future returns.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: USER MANUAL                                        -->
+    <!-- ========================================================= -->
+    <section id="tab-manual" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-8">
+        <div class="border-b border-slate-200 pb-5">
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">DOCUMENTATION v1.0</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-2">SageFolio Complete User Manual</h2>
+          <p class="text-sm text-slate-500 mt-1">Everything you need to screen stocks, interpret holding horizons, and apply legendary frameworks accurately.</p>
+        </div>
+
+        <!-- Step by step guide -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-8 h-8 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center text-sm mb-3">1</div>
+            <h3 class="font-bold text-slate-900">Discover in Stock Screener</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Filter by your preferred legend (e.g., Buffett for moats, O'Neil for short-term momentum) or filter directly by <strong>Long-Term</strong> vs <strong>Short-Term</strong> picks. Click <em>Inspect in Analyzer</em> on any card to tweak numbers.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm mb-3">2</div>
+            <h3 class="font-bold text-slate-900">Evaluate Any Real Stock</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Open the <strong>Custom Analyzer</strong> tab, pull up live metrics from Screener.in, Yahoo Finance, or TradingView, type them in, and immediately see pass/fail criteria across all 6 philosophies plus the optimal holding years.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center text-sm mb-3">3</div>
+            <h3 class="font-bold text-slate-900">Balance Your Horizon</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Save candidates to <strong>My Picks</strong> to check your portfolio's weighted holding horizon and ensure you aren't accidentally over-exposed to short-term speculative momentum trades.
+            </p>
+          </div>
+        </div>
+
+        <!-- How Holding Horizon & Years Are Calculated -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">⏳ How Horizon Categories & Holding Years Work</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4">Holding Range</th>
+                  <th class="py-3 px-4">Primary Legends</th>
+                  <th class="py-3 px-4">Exit / Re-Evaluation Trigger</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                <tr>
+                  <td class="py-3 px-4 font-bold text-amber-700">Short-Term Pick</td>
+                  <td class="py-3 px-4 font-semibold">0.5 – 1.5 Years (6–18 Mos)</td>
+                  <td class="py-3 px-4">William O'Neil (CAN SLIM)</td>
+                  <td class="py-3 px-4 text-slate-600">7–8% stop-loss hit, momentum breakdown below 50-day MA, or climax top.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-sky-700">Medium-Term Pick</td>
+                  <td class="py-3 px-4 font-semibold">2 – 5 Years</td>
+                  <td class="py-3 px-4">Ben Graham, Peter Lynch</td>
+                  <td class="py-3 px-4 text-slate-600">Valuation multiple re-rates to fair intrinsic value or PEG exceeds 2.0.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-emerald-700">Long-Term Pick</td>
+                  <td class="py-3 px-4 font-semibold">5 – 25+ Years</td>
+                  <td class="py-3 px-4">Warren Buffett, Phil Fisher, Jack Bogle</td>
+                  <td class="py-3 px-4 text-slate-600">Only sell if competitive moat erodes permanently or personal retirement goal arrives.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Plain-English Glossary -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">📖 Plain-English Metric Glossary</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl border border-slate-200">
+              <strong class="text-slate-900">P/E Ratio (Price-to-Earnings):</strong> How many years of current profits you pay for 1 share. Graham prefers &lt;15; quality compounders often trade at 20–30.
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <strong class="text-slate-900">PEG Ratio (P/E ÷ Growth):</strong> Peter Lynch's favorite metric. Under <strong>1.0</strong> means growth is cheap relative to price; over 2.0 is expensive.
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <strong class="text-slate-900">ROE (Return on Equity %):</strong> Measures capital efficiency. Buffett demands consistently <strong>&gt;15%</strong> ROE without excessive debt.
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <strong class="text-slate-900">Debt / Equity Ratio:</strong> Total debt divided by shareholder equity. Below <strong>0.5</strong> provides fortress safety during recessions.
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <strong class="text-slate-900">Current Ratio:</strong> Short-term assets divided by short-term liabilities. Graham wants <strong>≥ 1.8–2.0</strong> to ensure zero liquidity stress.
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200">
+              <strong class="text-slate-900">Momentum Score (1–100):</strong> Combines relative price strength vs the market and proximity to 52-week highs—key for Short-Term picks.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>SageFolio — Built for disciplined multi-horizon investing.</span>
+      <span>Educational Screening Tool • Verify live market prices before investing.</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. LEGENDS METADATA
+    const LEGENDS = {
+      buffett: {
+        id: 'buffett',
+        name: 'Warren Buffett',
+        title: 'Quality Compounder & Economic Moat',
+        avatar: '🏦',
+        color: 'emerald',
+        idealHorizon: 'Long-Term (8–15+ Years)',
+        coreRule: 'Buy wonderful companies with durable competitive moats, high ROE (>15%), low debt, and strong profit margins at fair prices.',
+        redFlags: 'High leverage, commodity businesses with zero pricing power, erratic earnings.',
+        quote: '"Our favorite holding period is forever."'
+      },
+      lynch: {
+        id: 'lynch',
+        name: 'Peter Lynch',
+        title: 'GARP (Growth at a Reasonable Price)',
+        avatar: '🚀',
+        color: 'indigo',
+        idealHorizon: 'Medium-to-Long (3–7 Years)',
+        coreRule: 'Find understandable businesses growing earnings 15–35% annually where the PEG ratio is <= 1.0.',
+        redFlags: 'Diworsification (bad acquisitions), PEG > 2.0, hype stocks with zero profits.',
+        quote: '"Know what you own, and know why you own it."'
+      },
+      bogle: {
+        id: 'bogle',
+        name: 'Jack Bogle',
+        title: 'Low-Cost Index Compounding',
+        avatar: '🌐',
+        color: 'teal',
+        idealHorizon: 'Ultra Long-Term (10–25+ Years)',
+        coreRule: 'Own the entire market via ultra-low-cost index ETFs (expense ratio <= 0.15%), minimize fees, and never time the market.',
+        redFlags: 'High expense ratios (>0.5%), frequent trading, chasing last year’s hot sector.',
+        quote: '"Time is your friend; impulse is your enemy."'
+      },
+      graham: {
+        id: 'graham',
+        name: 'Benjamin Graham',
+        title: 'Deep Value & Margin of Safety',
+        avatar: '⚖️',
+        color: 'sky',
+        idealHorizon: 'Medium-Term (2–5 Years)',
+        coreRule: 'Buy assets trading below intrinsic value: P/E <= 15, P/B <= 1.5 (P/E × P/B <= 22.5), Current Ratio >= 1.8, steady dividends.',
+        redFlags: 'Negative working capital, speculative overvaluation, zero margin of safety.',
+        quote: '"Price is what you pay; value is what you get."'
+      },
+      fisher: {
+        id: 'fisher',
+        name: 'Philip Fisher',
+        title: 'Scuttlebutt & R&D Innovators',
+        avatar: '🔬',
+        color: 'violet',
+        idealHorizon: 'Long-Term (5–12 Years)',
+        coreRule: 'Identify superior R&D-driven leaders with high revenue growth, expanding margins, and visionary management.',
+        redFlags: 'Cutting R&D for short-term EPS, weak leadership ethics, stagnant product pipeline.',
+        quote: '"If the job has been correctly done when a common stock is purchased, the time to sell is almost never."'
+      },
+      oneil: {
+        id: 'oneil',
+        name: "William O'Neil",
+        title: 'CAN SLIM Momentum & Breakouts',
+        avatar: '⚡',
+        color: 'amber',
+        idealHorizon: 'Short-Term (0.5–1.5 Years)',
+        coreRule: 'Buy leading stocks breaking near 52-week highs with accelerating 20%+ earnings growth and Relative Strength >= 75.',
+        redFlags: 'Averaging down on losers, holding past a 7–8% stop-loss, buying laggard stocks.',
+        quote: '"What seems too high and risky to the majority usually goes higher."'
+      }
+    };
+
+    // 2. ILLUSTRATIVE MULTI-MARKET REFERENCE DATASET (Editable in Analyzer)
+    const STOCK_UNIVERSE = [
+      {
+        ticker: 'VOO', name: 'Vanguard S&P 500 ETF', market: 'US', type: 'ETF', sector: 'Broad Index',
+        pe: 23.0, pb: 4.2, peg: 1.8, roe: 20, growth: 11, de: 0.4, margin: 18, div: 1.4, cr: 1.5, er: 0.03,
+        moat: 9, rnd: 6, mom: 78,
+        summary: 'Ultra-low 0.03% fee exposure to 500 leading US corporations—the gold standard for hands-off compounding.'
+      },
+      {
+        ticker: 'NIFTYBEES.NS', name: 'Nippon India Nifty 50 BeES', market: 'IN', type: 'ETF', sector: 'Broad Index',
+        pe: 22.0, pb: 3.5, peg: 1.5, roe: 16, growth: 13, de: 0.45, margin: 15, div: 1.2, cr: 1.5, er: 0.04,
+        moat: 9, rnd: 5, mom: 74,
+        summary: 'Core Indian blue-chip benchmark ETF ideal for multi-decade SIP wealth building with minimal fee drag.'
+      },
+      {
+        ticker: 'BRK.B', name: 'Berkshire Hathaway Inc.', market: 'US', type: 'Stock', sector: 'Conglomerate',
+        pe: 19.5, pb: 1.5, peg: 1.4, roe: 16.5, growth: 12, de: 0.25, margin: 21, div: 0.0, cr: 2.3, er: 0,
+        moat: 10, rnd: 4, mom: 76,
+        summary: 'Fortress balance sheet, massive cash cushion, and collection of wide-moat insurance, rail, and energy assets.'
+      },
+      {
+        ticker: 'TCS.NS', name: 'Tata Consultancy Services', market: 'IN', type: 'Stock', sector: 'IT Services',
+        pe: 26.0, pb: 11.5, peg: 1.9, roe: 48, growth: 11, de: 0.08, margin: 19.5, div: 2.8, cr: 2.5, er: 0,
+        moat: 9, rnd: 6, mom: 64,
+        summary: 'Debt-free cash machine with industry-leading ~48% ROE, sticky enterprise clients, and high dividend payouts.'
+      },
+      {
+        ticker: 'AAPL', name: 'Apple Inc.', market: 'US', type: 'Stock', sector: 'Consumer Tech',
+        pe: 29.0, pb: 35.0, peg: 2.1, roe: 115, growth: 13, de: 1.4, margin: 26, div: 0.5, cr: 1.0, er: 0,
+        moat: 10, rnd: 9, mom: 80,
+        summary: 'Unmatched hardware-services ecosystem moat generating massive free cash flow and aggressive share buybacks.'
+      },
+      {
+        ticker: 'HDFCBANK.NS', name: 'HDFC Bank Ltd.', market: 'IN', type: 'Stock', sector: 'Banking',
+        pe: 18.0, pb: 2.6, peg: 1.0, roe: 16.5, growth: 17, de: 0.85, margin: 22, div: 1.1, cr: 1.6, er: 0,
+        moat: 9, rnd: 5, mom: 68,
+        summary: 'Dominant private banking franchise trading at historically reasonable valuations with steady compounding runway.'
+      },
+      {
+        ticker: 'META', name: 'Meta Platforms Inc.', market: 'US', type: 'Stock', sector: 'Digital Platforms',
+        pe: 24.0, pb: 7.5, peg: 0.95, roe: 33, growth: 24, de: 0.24, margin: 34, div: 0.4, cr: 2.6, er: 0,
+        moat: 9, rnd: 9, mom: 86,
+        summary: 'Combines high-margin digital ad monopoly with heavy AI R&D reinvestment and sub-1.0 PEG growth.'
+      },
+      {
+        ticker: 'ASML', name: 'ASML Holding N.V.', market: 'US', type: 'Stock', sector: 'Semiconductors',
+        pe: 34.0, pb: 16.0, peg: 1.4, roe: 45, growth: 22, de: 0.32, margin: 27, div: 0.8, cr: 1.5, er: 0,
+        moat: 10, rnd: 10, mom: 77,
+        summary: 'Absolute monopoly in EUV lithography machines—textbook Philip Fisher R&D moat compounder.'
+      },
+      {
+        ticker: 'COALINDIA.NS', name: 'Coal India Ltd.', market: 'IN', type: 'Stock', sector: 'Energy / Mining',
+        pe: 8.5, pb: 2.8, peg: 0.85, roe: 36, growth: 10, de: 0.08, margin: 24, div: 5.5, cr: 1.9, er: 0,
+        moat: 7, rnd: 3, mom: 70,
+        summary: 'Deep-value cash cow trading at single-digit P/E, minimal debt, and generous 5%+ dividend yield.'
+      },
+      {
+        ticker: 'VZ', name: 'Verizon Communications', market: 'US', type: 'Stock', sector: 'Telecom',
+        pe: 9.8, pb: 1.7, peg: 1.9, roe: 17, growth: 4, de: 1.5, margin: 13, div: 6.2, cr: 0.9, er: 0,
+        moat: 7, rnd: 4, mom: 52,
+        summary: 'Defensive Graham-style low P/E income play; watch high telecom debt load and modest top-line growth.'
+      },
+      {
+        ticker: 'NVDA', name: 'NVIDIA Corporation', market: 'US', type: 'Stock', sector: 'AI Semiconductors',
+        pe: 42.0, pb: 32.0, peg: 1.05, roe: 85, growth: 42, de: 0.15, margin: 52, div: 0.03, cr: 3.5, er: 0,
+        moat: 10, rnd: 10, mom: 95,
+        summary: 'Hyper-growth AI infrastructure leader firing on both Philip Fisher innovation and O\'Neil momentum cylinders.'
+      },
+      {
+        ticker: 'TRENT.NS', name: 'Trent Ltd. (Tata Retail)', market: 'IN', type: 'Stock', sector: 'Retail Growth',
+        pe: 85.0, pb: 28.0, peg: 2.2, roe: 28, growth: 38, de: 0.35, margin: 10, div: 0.1, cr: 1.8, er: 0,
+        moat: 7, rnd: 5, mom: 92,
+        summary: 'High-velocity earnings & store expansion story—classic short-to-medium momentum play requiring strict valuation risk control.'
+      }
+    ];
+
+    // 3. SCORING & HORIZON ENGINE
+    function evaluateAsset(s) {
+      const checks = { buffett: [], lynch: [], bogle: [], graham: [], fisher: [], oneil: [] };
+
+      // --- 1. Warren Buffett ---
+      let buf = 0;
+      if (s.roe >= 20) { buf += 25; checks.buffett.push(['pass', `Strong ROE (${s.roe}%)`]); }
+      else if (s.roe >= 15) { buf += 18; checks.buffett.push(['pass', `Healthy ROE (${s.roe}%)`]); }
+      else { buf += 5; checks.buffett.push(['fail', `ROE below 15% (${s.roe}%)`]); }
+
+      if (s.de <= 0.5) { buf += 20; checks.buffett.push(['pass', `Conservative Debt/Equity (${s.de})`]); }
+      else if (s.de <= 1.0) { buf += 12; checks.buffett.push(['pass', `Manageable Debt (${s.de})`]); }
+      else { checks.buffett.push(['fail', `High Leverage (D/E ${s.de})`]); }
+
+      if (s.margin >= 15) { buf += 20; checks.buffett.push(['pass', `Superior Net Margin (${s.margin}%)`]); }
+      else if (s.margin >= 10) { buf += 10; checks.buffett.push(['pass', `Decent Margin (${s.margin}%)`]); }
+      else { checks.buffett.push(['fail', `Thin Profit Margin (${s.margin}%)`]); }
+
+      if (s.moat >= 8) { buf += 20; checks.buffett.push(['pass', `Wide Economic Moat (${s.moat}/10)`]); }
+      else if (s.moat >= 6) { buf += 12; checks.buffett.push(['pass', `Moderate Moat (${s.moat}/10)`]); }
+      else { checks.buffett.push(['fail', `Weak Moat (${s.moat}/10)`]); }
+
+      if (s.pe > 0 && s.pe <= 26) { buf += 15; checks.buffett.push(['pass', `Fair Entry P/E (${s.pe})`]); }
+      else if (s.pe <= 35) { buf += 7; checks.buffett.push(['fail', `Rich Valuation (P/E ${s.pe})`]); }
+      else { checks.buffett.push(['fail', `Expensive Valuation (P/E ${s.pe})`]); }
+
+      // --- 2. Peter Lynch ---
+      let lyn = 0;
+      if (s.peg > 0 && s.peg <= 1.0) { lyn += 35; checks.lynch.push(['pass', `Bargain PEG Ratio (${s.peg})`]); }
+      else if (s.peg <= 1.5) { lyn += 22; checks.lynch.push(['pass', `Reasonable PEG (${s.peg})`]); }
+      else { lyn += 6; checks.lynch.push(['fail', `High PEG Ratio (${s.peg})`]); }
+
+      if (s.growth >= 15 && s.growth <= 38) { lyn += 25; checks.lynch.push(['pass', `Sweet-Spot Growth (${s.growth}%)`]); }
+      else if (s.growth > 38) { lyn += 16; checks.lynch.push(['pass', `Hyper Growth (${s.growth}% - watch sustainability)`]); }
+      else if (s.growth >= 10) { lyn += 14; checks.lynch.push(['pass', `Moderate Growth (${s.growth}%)`]); }
+      else { checks.lynch.push(['fail', `Slow Growth (${s.growth}%)`]); }
+
+      if (s.de <= 0.8) { lyn += 15; checks.lynch.push(['pass', `Clean Balance Sheet (D/E ${s.de})`]); }
+      else { checks.lynch.push(['fail', `Elevated Debt (D/E ${s.de})`]); }
+
+      if (s.moat >= 7) { lyn += 15; checks.lynch.push(['pass', `Strong Brand/Story (${s.moat}/10)`]); }
+      else { lyn += 7; checks.lynch.push(['fail', `Moderate Story (${s.moat}/10)`]); }
+
+      if (s.cr >= 1.5) { lyn += 10; checks.lynch.push(['pass', `Solid Liquidity (CR ${s.cr})`]); }
+      else { checks.lynch.push(['fail', `Tight Liquidity (CR ${s.cr})`]); }
+
+      // --- 3. Jack Bogle ---
+      let bog = 0;
+      if (s.type === 'ETF') { bog += 40; checks.bogle.push(['pass', 'Broad Diversified Index ETF']); }
+      else if (s.moat >= 9 && s.de <= 0.6) { bog += 15; checks.bogle.push(['fail', 'Single Stock (Not Diversified Index)']); }
+      else { checks.bogle.push(['fail', 'Concentrated Single-Stock Risk']); }
+
+      if (s.er <= 0.10) { bog += 30; checks.bogle.push(['pass', `Ultra-Low Fee Drag (${s.er}%)`]); }
+      else if (s.er <= 0.30) { bog += 18; checks.bogle.push(['pass', `Low Expense Ratio (${s.er}%)`]); }
+      else { checks.bogle.push(['fail', `High Fee Drag (${s.er}%)`]); }
+
+      if (s.div >= 1.0) { bog += 15; checks.bogle.push(['pass', `Compounding Dividend (${s.div}%)`]); }
+      else { bog += 5; checks.bogle.push(['fail', `Low Dividend Yield (${s.div}%)`]); }
+
+      if (s.pe <= 26 && s.mom <= 85) { bog += 15; checks.bogle.push(['pass', 'Steady Market Valuation']); }
+      else { bog += 5; checks.bogle.push(['fail', 'Elevated Speculative Heat']); }
+
+      // --- 4. Benjamin Graham ---
+      let gra = 0;
+      if (s.pe > 0 && s.pe <= 15) { gra += 25; checks.graham.push(['pass', `Deep Value P/E (${s.pe} <= 15)`]); }
+      else if (s.pe <= 20) { gra += 12; checks.graham.push(['fail', `Moderate P/E (${s.pe} > 15)`]); }
+      else { checks.graham.push(['fail', `Overpriced for Graham (P/E ${s.pe})`]); }
+
+      if (s.pb > 0 && s.pb <= 1.8) { gra += 25; checks.graham.push(['pass', `Low Price/Book (${s.pb})`]); }
+      else if (s.pb <= 3.0) { gra += 12; checks.graham.push(['fail', `P/B Above 1.8 (${s.pb})`]); }
+      else { checks.graham.push(['fail', `High P/B (${s.pb})`]); }
+
+      const grahamProduct = s.pe * s.pb;
+      if (grahamProduct > 0 && grahamProduct <= 22.5) { gra += 20; checks.graham.push(['pass', `Passes P/E×P/B <= 22.5 (${grahamProduct.toFixed(1)})`]); }
+      else { checks.graham.push(['fail', `Fails Graham Product (${grahamProduct.toFixed(1)})`]); }
+
+      if (s.cr >= 1.8) { gra += 15; checks.graham.push(['pass', `Strong Current Ratio (${s.cr})`]); }
+      else { checks.graham.push(['fail', `Current Ratio < 1.8 (${s.cr})`]); }
+
+      if (s.div >= 1.5) { gra += 15; checks.graham.push(['pass', `Defensive Dividend (${s.div}%)`]); }
+      else { checks.graham.push(['fail', `Low Dividend Buffer (${s.div}%)`]); }
+
+      // --- 5. Philip Fisher ---
+      let fis = 0;
+      if (s.growth >= 18) { fis += 30; checks.fisher.push(['pass', `High Sales/EPS Growth (${s.growth}%)`]); }
+      else if (s.growth >= 12) { fis += 18; checks.fisher.push(['pass', `Steady Growth (${s.growth}%)`]); }
+      else { fis += 5; checks.fisher.push(['fail', `Low Innovation Growth (${s.growth}%)`]); }
+
+      if (s.rnd >= 8) { fis += 25; checks.fisher.push(['pass', `Elite R&D Pipeline (${s.rnd}/10)`]); }
+      else if (s.rnd >= 6) { fis += 15; checks.fisher.push(['pass', `Solid R&D (${s.rnd}/10)`]); }
+      else { checks.fisher.push(['fail', `Low R&D Focus (${s.rnd}/10)`]); }
+
+      if (s.margin >= 18) { fis += 25; checks.fisher.push(['pass', `High Profit Margin (${s.margin}%)`]); }
+      else if (s.margin >= 12) { fis += 15; checks.fisher.push(['pass', `Healthy Margin (${s.margin}%)`]); }
+      else { checks.fisher.push(['fail', `Weak Margin (${s.margin}%)`]); }
+
+      if (s.moat >= 8) { fis += 20; checks.fisher.push(['pass', `Dominant Tech/Market Lead (${s.moat}/10)`]); }
+      else { fis += 8; checks.fisher.push(['fail', `Moderate Leadership (${s.moat}/10)`]); }
+
+      // --- 6. William O'Neil (Short-Term / Momentum) ---
+      let one = 0;
+      if (s.mom >= 85) { one += 35; checks.oneil.push(['pass', `Explosive Relative Strength (${s.mom}/100)`]); }
+      else if (s.mom >= 75) { one += 24; checks.oneil.push(['pass', `Strong Momentum (${s.mom}/100)`]); }
+      else { one += 6; checks.oneil.push(['fail', `Laggard Momentum (${s.mom}/100)`]); }
+
+      if (s.growth >= 25) { one += 30; checks.oneil.push(['pass', `Accelerating Earnings (${s.growth}%)`]); }
+      else if (s.growth >= 15) { one += 18; checks.oneil.push(['pass', `Solid EPS Growth (${s.growth}%)`]); }
+      else { checks.oneil.push(['fail', `Weak EPS Catalyst (${s.growth}%)`]); }
+
+      if (s.roe >= 17) { one += 20; checks.oneil.push(['pass', `CAN SLIM ROE >= 17% (${s.roe}%)`]); }
+      else { one += 6; checks.oneil.push(['fail', `ROE Below 17% (${s.roe}%)`]); }
+
+      if (s.moat >= 7) { one += 15; checks.oneil.push(['pass', `Sector Leader Status (${s.moat}/10)`]); }
+      else { checks.oneil.push(['fail', `Not Clear Leader (${s.moat}/10)`]); }
+
+      const scores = { buffett: buf, lynch: lyn, bogle: bog, graham: gra, fisher: fis, oneil: one };
+
+      // Determine Top Legend Match
+      let topLegend = 'buffett';
+      let topScore = -1;
+      for (const [k, v] of Object.entries(scores)) {
+        if (v > topScore) { topScore = v; topLegend = k; }
+      }
+
+      // Determine Horizon Category & Optimal Holding Years
+      let horizon = 'Long-Term';
+      let holdYearsLabel = '7–12 Years';
+      let holdYearsMid = 9.5;
+      let horizonReason = '';
+
+      if (s.type === 'ETF' && bog >= 75) {
+        horizon = 'Long-Term';
+        holdYearsLabel = '15–25+ Years';
+        holdYearsMid = 20;
+        horizonReason = 'Ultra-low-cost broad index exposure maximizes compounding over multi-decade horizons.';
+      } else if (topLegend === 'oneil' || (s.mom >= 86 && s.pe > 36 && buf < 75)) {
+        horizon = 'Short-Term';
+        holdYearsLabel = '0.5–1.5 Years';
+        holdYearsMid = 1.0;
+        horizonReason = 'High momentum near highs with rich valuation—best ridden tactically with a 7–8% trailing stop-loss.';
+      } else if (topLegend === 'graham' || (s.pe <= 14 && s.growth < 12)) {
+        horizon = 'Medium-Term';
+        holdYearsLabel = '2–4 Years';
+        holdYearsMid = 3.0;
+        horizonReason = 'Deep-value discount play—hold until valuation re-rates toward fair intrinsic value.';
+      } else if (topLegend === 'lynch' && buf < 80) {
+        horizon = 'Medium-Term';
+        holdYearsLabel = '3–6 Years';
+        holdYearsMid = 4.5;
+        horizonReason = 'GARP expansion cycle—hold while earnings compound 15%+ and PEG stays attractive.';
+      } else if (buf >= 75 || fis >= 75) {
+        horizon = 'Long-Term';
+        holdYearsLabel = buf >= 85 ? '10–15+ Years' : '6–10 Years';
+        holdYearsMid = buf >= 85 ? 12.5 : 8.0;
+        horizonReason = 'Durable economic moat, high ROE/R&D, and clean balance sheet reward patient multi-year compounding.';
+      } else {
+        horizon = 'Medium-Term';
+        holdYearsLabel = '2–5 Years';
+        holdYearsMid = 3.5;
+        horizonReason = 'Balanced risk/reward profile requiring periodic annual fundamental checkups.';
+      }
+
+      return { scores, checks, topLegend, topScore, horizon, holdYearsLabel, holdYearsMid, horizonReason };
+    }
+
+    // 4. STATE MANAGEMENT
+    let portfolio = JSON.parse(localStorage.getItem('sagefolio_portfolio') || '[]');
+
+    function savePortfolio() {
+      localStorage.setItem('sagefolio_portfolio', JSON.stringify(portfolio));
+      updatePortfolioBadges();
+      renderPortfolio();
+    }
+
+    function updatePortfolioBadges() {
+      document.getElementById('nav-portfolio-badge').textContent = portfolio.length;
+      document.getElementById('mobile-portfolio-count').textContent = portfolio.length;
+    }
+
+    function horizonBadgeHTML(horizon) {
+      if (horizon === 'Long-Term') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🌱 Long-Term Pick</span>`;
+      }
+      if (horizon === 'Short-Term') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">⚡ Short-Term Pick</span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">📈 Medium-Term Pick</span>`;
+    }
+
+    // 5. RENDER SCREENER
+    function renderScreener() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const legendFilter = document.getElementById('filter-legend').value;
+      const horizonFilter = document.getElementById('filter-horizon').value;
+      const marketFilter = document.getElementById('filter-market').value;
+      const sortBy = document.getElementById('filter-sort').value;
+
+      const evaluated = STOCK_UNIVERSE.map(s => ({ ...s, eval: evaluateAsset(s) }));
+
+      // Global Counts
+      document.getElementById('stat-long-count').textContent = evaluated.filter(x => x.eval.horizon === 'Long-Term').length;
+      document.getElementById('stat-med-count').textContent = evaluated.filter(x => x.eval.horizon === 'Medium-Term').length;
+      document.getElementById('stat-short-count').textContent = evaluated.filter(x => x.eval.horizon === 'Short-Term').length;
+
+      let filtered = evaluated.filter(item => {
+        const matchSearch = !search || item.ticker.toLowerCase().includes(search) || item.name.toLowerCase().includes(search) || item.sector.toLowerCase().includes(search);
+        const matchMarket = marketFilter === 'all' || item.market === marketFilter;
+        const matchHorizon = horizonFilter === 'all' || item.eval.horizon === horizonFilter;
+        const matchLegend = legendFilter === 'all' || item.eval.topLegend === legendFilter || item.eval.scores[legendFilter] >= 75;
+        return matchSearch && matchMarket && matchHorizon && matchLegend;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'yearsDesc') return b.eval.holdYearsMid - a.eval.holdYearsMid;
+        if (sortBy === 'yearsAsc') return a.eval.holdYearsMid - b.eval.holdYearsMid;
+        const scoreA = legendFilter === 'all' ? a.eval.topScore : a.eval.scores[legendFilter];
+        const scoreB = legendFilter === 'all' ? b.eval.topScore : b.eval.scores[legendFilter];
+        return scoreB - scoreA;
+      });
+
+      document.getElementById('screener-count').textContent = filtered.length;
+      const grid = document.getElementById('screener-grid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">No assets match those exact filters. Try resetting a filter or use the Custom Analyzer!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const e = item.eval;
+        const activeLegendKey = legendFilter === 'all' ? e.topLegend : legendFilter;
+        const leg = LEGENDS[activeLegendKey];
+        const displayScore = e.scores[activeLegendKey];
+        const inPortfolio = portfolio.some(p => p.ticker === item.ticker);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between">
+            <div>
+              <!-- Header -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-base font-extrabold text-slate-900">${item.ticker}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.market === 'IN' ? '🇮🇳 NSE' : '🇺🇸 US'} • ${item.sector}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">${item.name}</div>
+                </div>
+                ${horizonBadgeHTML(e.horizon)}
+              </div>
+
+              <!-- Holding Years Callout -->
+              <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Best Holding Period</div>
+                  <div class="text-base font-extrabold text-slate-900">${e.holdYearsLabel}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">${leg.avatar} ${leg.name}</div>
+                  <div class="text-base font-extrabold ${displayScore >= 75 ? 'text-emerald-600' : 'text-amber-600'}">${displayScore}/100 Match</div>
+                </div>
+              </div>
+
+              <!-- Summary & Key Metrics -->
+              <p class="text-xs text-slate-600 mt-3 leading-relaxed">${item.summary}</p>
+              <p class="text-[11px] text-slate-500 mt-2 italic">💡 ${e.horizonReason}</p>
+
+              <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-100 text-center">
+                <div><div class="text-[10px] text-slate-400">P/E</div><div class="text-xs font-bold text-slate-800">${item.pe}</div></div>
+                <div><div class="text-[10px] text-slate-400">PEG</div><div class="text-xs font-bold text-slate-800">${item.peg}</div></div>
+                <div><div class="text-[10px] text-slate-400">ROE</div><div class="text-xs font-bold text-slate-800">${item.roe}%</div></div>
+                <div><div class="text-[10px] text-slate-400">Mom.</div><div class="text-xs font-bold text-slate-800">${item.mom}</div></div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+              <button onclick="inspectInAnalyzer('${item.ticker}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                🔬 Inspect Breakdown
+              </button>
+              <button onclick="togglePortfolio('${item.ticker}')" class="py-2 px-3 rounded-xl text-xs font-semibold transition ${inPortfolio ? 'bg-emerald-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+                ${inPortfolio ? '✓ Added' : '+ Pick'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 6. CUSTOM ANALYZER LOGIC
+    function getCustomInputs() {
+      return {
+        ticker: (document.getElementById('in-ticker').value || 'CUSTOM').toUpperCase().trim(),
+        name: 'Custom Analyzed Security',
+        market: 'CUSTOM',
+        type: document.getElementById('in-type').value,
+        sector: 'Custom Input',
+        pe: parseFloat(document.getElementById('in-pe').value) || 0,
+        pb: parseFloat(document.getElementById('in-pb').value) || 0,
+        peg: parseFloat(document.getElementById('in-peg').value) || 0,
+        roe: parseFloat(document.getElementById('in-roe').value) || 0,
+        growth: parseFloat(document.getElementById('in-growth').value) || 0,
+        de: parseFloat(document.getElementById('in-de').value) || 0,
+        margin: parseFloat(document.getElementById('in-margin').value) || 0,
+        div: parseFloat(document.getElementById('in-div').value) || 0,
+        cr: parseFloat(document.getElementById('in-cr').value) || 0,
+        er: parseFloat(document.getElementById('in-er').value) || 0,
+        moat: parseInt(document.getElementById('in-moat').value, 10),
+        rnd: parseInt(document.getElementById('in-rnd').value, 10),
+        mom: parseInt(document.getElementById('in-mom').value, 10)
+      };
+    }
+
+    function runCustomAnalysis() {
+      const s = getCustomInputs();
+      document.getElementById('lbl-moat').textContent = `${s.moat} / 10`;
+      document.getElementById('lbl-rnd').textContent = `${s.rnd} / 10`;
+      document.getElementById('lbl-mom').textContent = `${s.mom} / 100`;
+
+      const res = evaluateAsset(s);
+      const topLeg = LEGENDS[res.topLegend];
+
+      const barsHTML = Object.entries(res.scores)
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, score]) => {
+          const l = LEGENDS[key];
+          const barColor = score >= 75 ? 'bg-emerald-500' : score >= 50 ? 'bg-sky-500' : 'bg-slate-400';
+          const checksHTML = res.checks[key].map(([status, txt]) =>
+            `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] ${status === 'pass' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+              ${status === 'pass' ? '✓' : '✕'} ${txt}
+            </span>`
+          ).join(' ');
+
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-bold text-slate-800">${l.avatar} ${l.name} <span class="text-xs font-normal text-slate-500">(${l.title})</span></span>
+                <span class="font-extrabold ${score >= 75 ? 'text-emerald-600' : 'text-slate-700'}">${score}/100</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full ${barColor} score-bar-fill" style="width: ${score}%"></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">${checksHTML}</div>
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('custom-analysis-output').innerHTML = `
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl font-extrabold">${s.ticker}</span>
+              ${horizonBadgeHTML(res.horizon)}
+            </div>
+            <p class="text-xs text-slate-300 mt-1.5">${res.horizonReason}</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3 text-center shrink-0 border border-white/10">
+            <div class="text-[11px] text-slate-300 uppercase">Recommended Hold</div>
+            <div class="text-lg font-extrabold text-emerald-300">${res.holdYearsLabel}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Best Fit: ${topLeg.avatar} ${topLeg.name} (${res.topScore}%)</div>
+          </div>
+        </div>
+        <div class="space-y-3">${barsHTML}</div>
+      `;
+    }
+
+    function inspectInAnalyzer(ticker) {
+      const s = STOCK_UNIVERSE.find(x => x.ticker === ticker);
+      if (!s) return;
+      document.getElementById('in-ticker').value = s.ticker;
+      document.getElementById('in-type').value = s.type;
+      document.getElementById('in-pe').value = s.pe;
+      document.getElementById('in-pb').value = s.pb;
+      document.getElementById('in-peg').value = s.peg;
+      document.getElementById('in-roe').value = s.roe;
+      document.getElementById('in-growth').value = s.growth;
+      document.getElementById('in-de').value = s.de;
+      document.getElementById('in-margin').value = s.margin;
+      document.getElementById('in-div').value = s.div;
+      document.getElementById('in-cr').value = s.cr;
+      document.getElementById('in-er').value = s.er;
+      document.getElementById('in-moat').value = s.moat;
+      document.getElementById('in-rnd').value = s.rnd;
+      document.getElementById('in-mom').value = s.mom;
+      switchTab('analyzer');
+      runCustomAnalysis();
+    }
+
+    function loadPreset(type) {
+      const presets = {
+        buffett: { ticker: 'QUALITY-CO', type: 'Stock', pe: 21, pb: 4.5, peg: 1.3, roe: 26, growth: 15, de: 0.25, margin: 22, div: 1.5, cr: 2.2, er: 0, moat: 9, rnd: 7, mom: 72 },
+        oneil:   { ticker: 'BREAKOUT-X', type: 'Stock', pe: 48, pb: 14, peg: 1.4, roe: 24, growth: 35, de: 0.30, margin: 16, div: 0, cr: 1.8, er: 0, moat: 7, rnd: 8, mom: 94 },
+        graham:  { ticker: 'VALUE-CIGAR', type: 'Stock', pe: 10.5, pb: 1.1, peg: 0.9, roe: 14, growth: 8, de: 0.30, margin: 12, div: 3.8, cr: 2.4, er: 0, moat: 6, rnd: 3, mom: 55 },
+        bogle:   { ticker: 'INDEX-500', type: 'ETF', pe: 22, pb: 3.8, peg: 1.7, roe: 19, growth: 11, de: 0.4, margin: 17, div: 1.5, cr: 1.5, er: 0.03, moat: 9, rnd: 6, mom: 75 }
+      };
+      const p = presets[type];
+      for (const [k, v] of Object.entries(p)) {
+        const el = document.getElementById(`in-${k}`);
+        if (el) el.value = v;
+      }
+      runCustomAnalysis();
+    }
+
+    // 7. PORTFOLIO FUNCTIONS
+    function togglePortfolio(ticker) {
+      const idx = portfolio.findIndex(p => p.ticker === ticker);
+      if (idx > -1) {
+        portfolio.splice(idx, 1);
+      } else {
+        const item = STOCK_UNIVERSE.find(x => x.ticker === ticker);
+        if (item) {
+          portfolio.push({ ...item, eval: evaluateAsset(item) });
+        }
+      }
+      savePortfolio();
+      renderScreener();
+    }
+
+    function addCustomToPortfolio() {
+      const s = getCustomInputs();
+      const idx = portfolio.findIndex(p => p.ticker === s.ticker);
+      const entry = { ...s, eval: evaluateAsset(s) };
+      if (idx > -1) portfolio[idx] = entry;
+      else portfolio.push(entry);
+      savePortfolio();
+      switchTab('portfolio');
+    }
+
+    function removePortfolioItem(ticker) {
+      portfolio = portfolio.filter(p => p.ticker !== ticker);
+      savePortfolio();
+      renderScreener();
+    }
+
+    function clearPortfolio() {
+      portfolio = [];
+      savePortfolio();
+      renderScreener();
+    }
+
+    function renderPortfolio() {
+      const analyticsEl = document.getElementById('portfolio-analytics');
+      const adviceEl = document.getElementById('portfolio-advice-banner');
+      const listEl = document.getElementById('portfolio-list');
+
+      if (!portfolio.length) {
+        analyticsEl.innerHTML = '';
+        adviceEl.innerHTML = '';
+        listEl.innerHTML = `
+          <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <div class="text-3xl mb-2">💼</div>
+            <div class="text-sm font-bold text-slate-800">Your Watchlist is Empty</div>
+            <p class="text-xs text-slate-500 mt-1">Go to the Stock Screener or Custom Analyzer and click "+ Pick" to analyze your portfolio balance.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const total = portfolio.length;
+      const avgYears = (portfolio.reduce((sum, p) => sum + p.eval.holdYearsMid, 0) / total).toFixed(1);
+      const longCount = portfolio.filter(p => p.eval.horizon === 'Long-Term').length;
+      const shortCount = portfolio.filter(p => p.eval.horizon === 'Short-Term').length;
+      const longPct = Math.round((longCount / total) * 100);
+      const shortPct = Math.round((shortCount / total) * 100);
+
+      analyticsEl.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500 font-semibold">Total Selected Picks</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${total}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-xs text-emerald-700 font-semibold">Avg Recommended Hold</div>
+          <div class="text-2xl font-extrabold text-emerald-900 mt-1">${avgYears} Years</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500 font-semibold">Long-Term Share</div>
+          <div class="text-2xl font-extrabold text-emerald-600 mt-1">${longPct}%</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500 font-semibold">Short-Term Tactical Share</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-1">${shortPct}%</div>
+        </div>
+      `;
+
+      if (shortPct > 40) {
+        adviceEl.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">⚠️ <strong>Horizon Alert:</strong> ${shortPct}% of your picks are Short-Term momentum trades. Consider anchoring your portfolio with at least 60% Long-Term Compounders or Index ETFs (Buffett/Bogle) to reduce volatility.</div>`;
+      } else {
+        adviceEl.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">✅ <strong>Healthy Core Balance:</strong> Your portfolio leans toward durable compounding (${avgYears} yrs avg horizon), keeping short-term speculation controlled.</div>`;
+      }
+
+      listEl.innerHTML = portfolio.map(p => {
+        const leg = LEGENDS[p.eval.topLegend];
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-slate-900">${p.ticker}</span>
+                ${horizonBadgeHTML(p.eval.horizon)}
+                <span class="text-xs font-semibold text-slate-600">Hold: <strong>${p.eval.holdYearsLabel}</strong></span>
+              </div>
+              <div class="text-xs text-slate-500">Matched Legend: ${leg.avatar} <strong>${leg.name}</strong> (${p.eval.topScore}/100) • ${p.eval.horizonReason}</div>
+            </div>
+            <button onclick="removePortfolioItem('${p.ticker}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 self-start sm:self-center">
+              Remove
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 8. RENDER LEGENDS PLAYBOOK
+    function renderLegends() {
+      document.getElementById('legends-grid').innerHTML = Object.values(LEGENDS).map(l => `
+        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">${l.avatar}</div>
+              <div>
+                <h3 class="font-extrabold text-slate-900">${l.name}</h3>
+                <div class="text-xs font-semibold text-emerald-700">${l.title}</div>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800">
+              ⏳ Typical Holding: ${l.idealHorizon}
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed"><strong>Core Formula:</strong> ${l.coreRule}</p>
+            <p class="text-xs text-rose-700 leading-relaxed"><strong>Red Flags:</strong> ${l.redFlags}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-200 text-xs italic text-slate-500">${l.quote}</div>
+        </div>
+      `).join('');
+    }
+
+    // 9. ADVISORY QUIZ CALCULATOR
+    function calculateAdvisory() {
+      const horizon = parseInt(document.getElementById('quiz-horizon').value, 10);
+      const drawdown = parseInt(document.getElementById('quiz-drawdown').value, 10);
+      const time = parseInt(document.getElementById('quiz-time').value, 10);
+      const style = document.getElementById('quiz-style').value;
+
+      let profile = '';
+      let mix = '';
+      let holding = '';
+      let tip = '';
+
+      if (horizon === 1 || style === 'oneil') {
+        if (drawdown === 1 && horizon === 1) {
+          profile = 'Capital Preservation & Ultra-Low-Risk Saver';
+          mix = '80% High-Yield Cash/Debt + 20% Jack Bogle Index ETFs';
+          holding = '1–3 Years (Avoid volatile single stocks for near-term money)';
+          tip = 'Since you need money soon and dislike 25% drops, avoid aggressive equity speculation.';
+        } else {
+          profile = 'Tactical Momentum & Catalyst Trader';
+          mix = '50% Bogle Core ETF + 30% Lynch GARP + 20% O\'Neil Momentum Picks';
+          holding = '0.5–1.5 Years on Momentum Picks; 10+ Years on Core';
+          tip = 'Use strict 7–8% stop-losses on every short-term pick and never average down on losers.';
+        }
+      } else if (time === 1 || style === 'bogle') {
+        profile = 'Hands-Off Boglehead Compounder';
+        mix = '85% Jack Bogle Broad Index ETFs + 15% Warren Buffett Quality Blue-Chips';
+        holding = '10–25+ Years (Automate monthly SIPs)';
+        tip = 'Minimize expense ratios (<0.10%) and ignore daily financial news noise.';
+      } else if (style === 'lynch' || (drawdown === 3 && time >= 2)) {
+        profile = 'Active Growth & GARP Compounder';
+        mix = '40% Bogle/Buffett Core + 35% Peter Lynch GARP + 25% Phil Fisher Innovators';
+        holding = '5–10 Years';
+        tip = 'Track quarterly revenue and margin trends; hold multi-baggers through normal 20% pullbacks.';
+      } else {
+        profile = 'All-Weather Quality & Value Strategist';
+        mix = '45% Warren Buffett Moat + 35% Jack Bogle Index + 20% Ben Graham Value';
+        holding = '7–15 Years';
+        tip = 'Rebalance once a year and focus on ROE > 15% and Debt/Equity < 0.5.';
+      }
+
+      document.getElementById('advisory-result').innerHTML = `
+        <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">Your Recommended Investor Blueprint</div>
+        <div class="text-xl font-extrabold">${profile}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-[11px] text-slate-300">Recommended Legend Mix</div>
+            <div class="text-xs font-bold text-white mt-1">${mix}</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-[11px] text-slate-300">Target Holding Horizon</div>
+            <div class="text-xs font-bold text-emerald-300 mt-1">${holding}</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 pt-1">💡 <strong>Actionable Tip:</strong> ${tip}</p>
+      `;
+    }
+
+    // 10. TAB NAVIGATION
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      updatePortfolioBadges();
+      renderScreener();
+      runCustomAnalysis();
+      renderPortfolio();
+      renderLegends();
+      calculateAdvisory();
+    });
+  </script>
+</body>
+</html>
